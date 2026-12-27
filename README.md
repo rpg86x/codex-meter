@@ -4,6 +4,12 @@
 
 A compact Windows app that shows your remaining Codex allowance, extra credits, and when your limits reset.
 
+## Android
+
+[Download Codex Meter for Android](android/downloads/Codex-Meter-Android.apk) · [Setup, source and build instructions / Installatie en bouwen](android/README.md)
+
+The Android version receives readings from Windows **Codex Meter Sync** and includes Dutch/English, remaining allowance, credits, Luna Reserve and reset countdowns. Keep the Windows Sync source running and pair using its code. Android does not need its own Codex sign-in. Requires Android 8 or newer and a network connection to the source PC.
+
 ## Download for Windows
 
 [Download the Windows ZIP — includes INSTALL.exe](https://github.com/rpg86x/codex-meter/releases/latest/download/Codex-Meter-Windows.zip)
