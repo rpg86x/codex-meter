@@ -1,3 +1,9 @@
+## Changes in VERSION
+
+- Automatically detects Codex in Microsoft Store/MSIX and traditional desktop installations.
+- Shows weekday milestones on weekly allowance bars, aligned to each limit's reset time, in Dutch and English.
+- Handles unavailable or closed Codex connections without leaving requests pending.
+
 ## Easy Windows download
 
 [Download Codex-Meter-Windows.zip](https://github.com/rpg86x/codex-meter/releases/download/vVERSION/Codex-Meter-Windows.zip)

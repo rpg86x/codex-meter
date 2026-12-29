@@ -47,6 +47,27 @@ function errorText(error) {
   if (error === 'request_timeout' || error?.startsWith('Geen antwoord van Codex')) return t('timeoutError');
   return t(error === 'action_failed' ? 'actionError' : 'genericError');
 }
+function addWeekMilestones(bar, quota) {
+  const reset = typeof quota.resetsAt === 'number' ? quota.resetsAt * 1000 : NaN;
+  if (quota.windowDurationMins !== 10080 || !Number.isFinite(reset) || reset <= 0 || !Number.isFinite(new Date(reset).getTime())) return false;
+  bar.classList.add('weekly-bar');
+  // The fill shows remaining allowance: reset (0%) is on the left. Each
+  // earlier 24-hour boundary corresponds to another 1/7 of the weekly budget.
+  for (let daysBeforeReset = 0; daysBeforeReset < 7; daysBeforeReset++) {
+    const date = new Date(reset - daysBeforeReset * 86400000);
+    const left = daysBeforeReset * 100 / 7;
+    const marker = el('span', 'day-marker');
+    marker.style.left = left + '%';
+    marker.dataset.remaining = left;
+    marker.dataset.timestamp = date.getTime();
+    marker.setAttribute('aria-hidden', 'true');
+    if (!daysBeforeReset) marker.classList.add('reset-marker');
+    marker.title = date.toLocaleString(meterLanguages[language].locale, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + t('remaining', { value: number(Math.round(left)) });
+    marker.append(el('span', 'day-label', date.toLocaleDateString(meterLanguages[language].locale, { weekday: 'short' }).replace(/\.$/, '')));
+    bar.append(marker);
+  }
+  return true;
+}
 function render(nextState) {
   state = nextState;
   $('error').hidden = !state.error;
@@ -89,11 +110,13 @@ function render(nextState) {
       fill.style.width = (left ?? 0) + '%';
       if (left !== null && left < 20) fill.style.background = '#efb86d';
       bar.append(fill);
+      const weekly = addWeekMilestones(bar, quota);
       const meta = el('div', 'meta');
       meta.append(el('span', '', valid ? t('used', { value: number(quota.usedPercent) }) : t('unknownUsage')), el('span', '', left === null ? '' : remaining));
       const reset = el('p', 'reset', t('resetUnknown'));
       if (quota.resetsAt) reset.dataset.reset = quota.resetsAt;
       card.append(top, bar, meta, reset);
+      if (weekly) card.append(el('p', 'week-guide', t('weekGuide')));
       if (reserve) card.append(el('p', 'small', t('lunaReserveNote')));
       $('buckets').append(card);
     }

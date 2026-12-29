@@ -27,6 +27,8 @@ The installer is not digitally signed, so Windows may display an unknown-publish
 ## Features
 
 - Remaining subscription allowance for each limit, shown as a percentage.
+- Weekday milestones on weekly bars, aligned to each allowance's reset time.
+  These mark evenly spread weekly usage; they are not daily usage history.
 - Reset dates and times with a countdown.
 - Extra credit balance, when provided by Codex.
 - A compact window, a half-screen mode, and an always-on-top option.
@@ -44,7 +46,11 @@ npm install
 npm start
 ```
 
-By default, the app looks for `codex.exe` under `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin`. For a different installation, set the path in PowerShell before starting:
+The app automatically finds `codex.exe` in the traditional desktop installation,
+on PATH, or in the registered Microsoft Store/MSIX Codex package. Package paths
+are rediscovered at startup, so desktop updates do not leave a hardcoded old
+version behind. To choose a different installation explicitly, set the path in
+PowerShell before starting:
 
 ```powershell
 $env:CODEX_METER_CLI = 'C:\path\to\codex.exe'

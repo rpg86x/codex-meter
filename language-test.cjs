@@ -33,6 +33,10 @@ exports.run = async (win, app) => {
       const result = await js(`({lang:document.documentElement.lang,text:document.body.innerText,selected:document.querySelector('[data-language="${language}"]').getAttribute('aria-pressed'),flags:[...document.querySelectorAll('.languages img')].every(i=>i.complete&&i.naturalWidth>0),credits:document.getElementById('credits').textContent})`);
       check(result.lang === language && result.selected === 'true', language + ': flag switches language and selected state');
       check(result.flags, language + ': both flag images loaded');
+      check(await js(`document.querySelectorAll('.weekly-bar').length===2 && [...document.querySelectorAll('.weekly-bar')].every(bar=>bar.querySelectorAll('.day-marker').length===7)`), language + ': seven day milestones on each weekly allowance');
+      check(await js(`!document.querySelector('.card .bar:not(.weekly-bar) .day-marker')`), language + ': short allowance has no weekly milestones');
+      check(await js(`[...document.querySelectorAll('.day-marker')].every(marker=>marker.querySelector('.day-label').textContent===new Date(Number(marker.dataset.timestamp)).toLocaleDateString(meterLanguages[language].locale,{weekday:'short'}).replace(/\\.$/,''))`), language + ': milestone weekdays follow selected language');
+      check(await js(`document.querySelector('[data-reserve="luna"] .reset-marker').dataset.timestamp==='${reserve.primary.resetsAt * 1000}' && Math.abs(Number(document.querySelector('[data-reserve="luna"] .day-marker:not(.reset-marker)').dataset.remaining)-100/7)<0.001`), language + ': weekdays align to the actual reset and the remaining-budget direction');
       check(await js(`document.querySelector('[data-reserve="luna"] h2').textContent==='Luna Reserve · '+t('week') && document.querySelector('[data-reserve="luna"] .percent').textContent===t('remaining',{value:89})`),language+': Luna Reserve shows remaining percentage, not a credit balance');
       check(await js(`document.querySelector('[data-reserve="luna"] .reset').dataset.reset==='${reserve.primary.resetsAt}'`),language+': reserve has its own reset timestamp');
       check(await js(`document.getElementById('sync-source').textContent===t('syncSource')`),language + ': sync controls translated');
@@ -54,6 +58,8 @@ exports.run = async (win, app) => {
     check(await js(`document.querySelector('[data-reserve="luna"] .percent').textContent===t('remaining',{value:89}) && document.querySelector('[data-reserve="luna"] .reset').dataset.reset==='${reserve.primary.resetsAt}'`),'Sync snapshot renders identical reserve and reset');
     await js(`render(${JSON.stringify({...reading,data:{rateLimitsByLimitId:{base_model_inference:{...reserve,primary:{...reserve.primary,usedPercent:null,resetsAt:null}}}}})})`);
     check(await js(`document.querySelector('[data-reserve="luna"] .percent').textContent==='—' && !document.querySelector('[data-reserve="luna"] [data-reset]')`),'Unknown reserve usage and reset remain unknown');
+    check(await js(`!document.querySelector('.day-marker')`),'Unknown reset does not invent weekday milestones');
+    check(await js(`(()=>{const bar=document.createElement('div');return !addWeekMilestones(bar,{windowDurationMins:10080,resetsAt:Infinity}) && !bar.children.length;})()`),'Invalid reset does not create milestones');
     await js(`render(${JSON.stringify(reading)});render({data:null,updated:null,error:null})`);
     check(await js(`!document.querySelector('[data-reserve="luna"]')`),'Empty reading clears previous reserve');
     await js(`document.querySelector('[data-language="en"]').click()`);
